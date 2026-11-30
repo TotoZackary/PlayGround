@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060f" />
+  <meta name="description" content="Geometry Dash — a neon rhythm runner. Jump, fly and survive three hand-built levels." />
+  <title>Geometry Dash — Neon Rhythm Runner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23070b24'/%3E%3Crect x='14' y='14' width='36' height='36' rx='7' fill='%2335e6ff'/%3E%3Crect x='24' y='24' width='16' height='16' rx='3' fill='%23070b24'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Game canvas"></canvas>
+    <div id="grain"></div>
+    <div id="vignette"></div>
+
+    <div id="hud" class="hidden" aria-live="polite">
+      <div class="hud-inner">
+        <div class="hud-level">
+          <span class="hud-kicker">LEVEL</span>
+          <span id="hud-level-name">NEON START</span>
+          <span id="hud-attempt">ATTEMPT 1</span>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-track">
+            <div class="progress-best" id="best-marker"></div>
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="progress-pct">0%</span>
+            <span id="best-pct">BEST 0%</span>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <div class="coin-row" id="coin-row">
+            <span class="coin" data-coin="0"></span>
+            <span class="coin" data-coin="1"></span>
+            <span class="coin" data-coin="2"></span>
+          </div>
+          <button class="icon-btn" id="btn-pause" aria-label="Pause">
+            <span></span><span></span>
+          </button>
+        </div>
+      </div>
+      <div id="toast" class="toast"></div>
+    </div>
+
+    <div id="menu" class="screen menu-screen">
+      <div class="menu-glow"></div>
+      <header class="brand">
+        <div class="brand-mark">
+          <span class="mark-cube"></span>
+        </div>
+        <h1 class="logo">GEOMETRY <em>DASH</em></h1>
+        <p class="tagline">NEON RHYTHM RUNNER</p>
+      </header>
+
+      <button class="btn primary play-cta" id="btn-play">PLAY</button>
+
+      <section class="level-select" id="level-select" aria-label="Select a level"></section>
+
+      <footer class="menu-footer">
+        <div class="hint-row">
+          <span class="key">SPACE</span><span class="hint">/</span><span class="key">TAP</span><span class="hint">jump &amp; hold</span>
+          <span class="key">P</span><span class="hint">pause</span>
+          <span class="key">M</span><span class="hint">mute</span>
+        </div>
+        <div class="toggle-row">
+          <button class="toggle" id="toggle-music" aria-pressed="true"><span class="toggle-dot"></span>MUSIC</button>
+          <button class="toggle" id="toggle-sfx" aria-pressed="true"><span class="toggle-dot"></span>SFX</button>
+        </div>
+      </footer>
+    </div>
+
+    <div id="pause" class="screen overlay hidden">
+      <div class="panel">
+        <span class="panel-kicker">TAKE A BREATH</span>
+        <h2>PAUSED</h2>
+        <div class="panel-stats" id="pause-stats"></div>
+        <div class="panel-actions">
+          <button class="btn primary" id="btn-resume">RESUME</button>
+          <button class="btn" id="btn-restart">RESTART</button>
+          <button class="btn ghost" id="btn-quit">LEVEL SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="win" class="screen overlay hidden">
+      <div class="panel win-panel">
+        <span class="panel-kicker" id="win-kicker">LEVEL COMPLETE</span>
+        <h2 id="win-title">NEON START</h2>
+        <div class="win-badge"><span id="win-pct">100%</span></div>
+        <div class="panel-stats" id="win-stats"></div>
+        <div class="panel-actions">
+          <button class="btn primary" id="btn-next">NEXT LEVEL</button>
+          <button class="btn" id="btn-replay">PLAY AGAIN</button>
+          <button class="btn ghost" id="btn-menu">LEVEL SELECT</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="flash"></div>
+    <div id="rotate-hint" class="rotate-hint hidden">Turn your device sideways for the best view</div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

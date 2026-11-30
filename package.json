@@ -1,0 +1,11 @@
+{
+  "name": "geometry-dash-neon",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Geometry Dash — neon rhythm runner built with canvas and WebAudio.",
+  "scripts": {
+    "start": "node server.js",
+    "verify": "node tools/verify.js"
+  }
+}
