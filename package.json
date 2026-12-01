@@ -1,0 +1,20 @@
+{
+  "name": "call-of-soldiers",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Call of Soldiers - a mobile-style 3D tactical FPS",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 3002",
+    "build": "vite build --base ./",
+    "preview": "vite preview --host 0.0.0.0 --port 3002"
+  },
+  "dependencies": {
+    "@fontsource/rajdhani": "^5.2.8",
+    "@fontsource/teko": "^5.2.8",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.1"
+  }
+}

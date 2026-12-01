@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0c0c" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="description" content="Call of Soldiers — a fast, mobile-style 3D team deathmatch shooter. Pick your loadout, deploy with your squad, and hold the outpost." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0c0c'/%3E%3Cpath d='M32 8l7 18 18 7-18 7-7 18-7-18-18-7 18-7z' fill='%23ff7a1f'/%3E%3C/svg%3E" />
+    <title>Call of Soldiers</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="scene" aria-label="Call of Soldiers game world"></canvas>
+      <div class="world-grade"></div>
+      <div class="world-vignette"></div>
+      <div class="film-grain"></div>
+
+      <!-- ============================ MAIN MENU ============================ -->
+      <section id="menu" class="menu screen">
+        <header class="menu-top">
+          <div class="brand-mini">
+            <span class="brand-glyph"><i></i></span>
+            <span class="brand-word">CALL OF <b>SOLDIERS</b></span>
+          </div>
+          <nav class="menu-nav">
+            <button class="nav-item active" id="navPlay"><span>PLAY</span><small>MULTIPLAYER</small></button>
+            <button class="nav-item" id="navLoadout"><span>LOADOUT</span><small>ARMORY</small></button>
+            <button class="nav-item" id="navOperators"><span>OPERATORS</span><small>BARRACKS</small></button>
+            <button class="nav-item" id="navStore"><span>STORE</span><small>SUPPLY</small></button>
+          </nav>
+          <div class="player-chip">
+            <div class="player-avatar">42</div>
+            <div class="player-meta"><b>HAVOC_07</b><span>LVL 42 · SERGEANT</span></div>
+            <div class="currency"><i class="coin"></i> 1,250</div>
+          </div>
+        </header>
+
+        <div class="menu-left">
+          <div class="season-stamp"><span></span>SEASON 01 <b>IRON VANGUARD</b></div>
+          <h1 class="logo">
+            <span class="logo-top">CALL OF</span>
+            <span class="logo-main">SOLDIERS</span>
+            <span class="logo-slash"></span>
+          </h1>
+          <p class="tagline">BEYOND THE FRONTLINE.<br /><b>EVERY SHOT COUNTS.</b></p>
+
+          <div class="menu-actions">
+            <button id="playBtn" class="play-btn" aria-label="PLAY">
+              <span class="play-arrow"></span>
+              <span class="play-copy"><b>PLAY</b><small>TEAM DEATHMATCH</small></span>
+              <span class="play-corner"></span>
+            </button>
+            <button id="loadoutBtn" class="ghost-btn" type="button">
+              <span class="ghost-icon">▦</span>
+              <b>LOADOUT</b>
+            </button>
+          </div>
+
+          <div class="match-card">
+            <div class="match-thumb">
+              <div class="thumb-map">
+                <i class="map-road"></i><i class="map-block a"></i><i class="map-block b"></i><i class="map-block c"></i>
+                <span class="thumb-dot p"></span><span class="thumb-dot e"></span>
+              </div>
+              <span class="thumb-live">LIVE</span>
+            </div>
+            <div class="match-info">
+              <span class="kicker">FEATURED PLAYLIST</span>
+              <b>CROSSFIRE · 24/7</b>
+              <small><i></i> 8,412 PLAYERS IN QUEUE</small>
+            </div>
+            <div class="match-mode">TDM</div>
+          </div>
+        </div>
+
+        <aside class="menu-right">
+          <div class="operator-label">
+            <span class="op-line"></span>
+            <div><small>SELECTED OPERATOR</small><b>SGT. J. “HAVOC” REYES</b><em>1ST ASSAULT DIVISION</em></div>
+          </div>
+          <div class="loadout-label">
+            <small>PRIMARY WEAPON</small>
+            <b>M4A1 “SPECTRE”</b>
+            <div class="loadout-bars"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <span>ASSAULT RIFLE · CUSTOM</span>
+          </div>
+          <div class="mission-card">
+            <div class="mission-head"><span>DAILY ORDERS</span><b>2/4</b></div>
+            <div class="mission-row"><i class="check done">✓</i><span>Eliminate 15 enemies</span><b>12/15</b></div>
+            <div class="mission-row"><i class="check"></i><span>Win a team deathmatch</span><b>0/1</b></div>
+          </div>
+        </aside>
+
+        <footer class="menu-bottom">
+          <div class="season-progress">
+            <span class="bp-badge">01</span>
+            <div><small>BATTLE PASS</small><b>TIER 14</b></div>
+            <div class="tier-track"><i style="width: 58%"></i><span></span></div>
+            <b class="tier-next">NEXT: 15</b>
+          </div>
+          <div class="social-strip">
+            <span><i class="status-dot"></i> SERVERS ONLINE</span>
+            <span>v1.0.4</span>
+            <span class="hint-desktop">WASD MOVE · MOUSE AIM · LMB FIRE</span>
+          </div>
+        </footer>
+
+        <div class="menu-scan"></div>
+        <div id="menuToast" class="menu-toast" role="status"></div>
+      </section>
+
+      <!-- ============================ ARMORY ============================ -->
+      <section id="armory" class="modal hidden" aria-label="Armory">
+        <div class="armory-card">
+          <div class="armory-head">
+            <div>
+              <span class="kicker">ARMORY / PRIMARY</span>
+              <h2>CHOOSE YOUR <b>WEAPON</b></h2>
+            </div>
+            <button id="armoryClose" class="armory-close" type="button" aria-label="Close armory">✕</button>
+          </div>
+          <div class="armory-grid">
+            <button class="weapon-card selected" data-weapon="rifle" type="button">
+              <span class="wc-class">ASSAULT RIFLE</span>
+              <b class="wc-name">M4A1 <em>SPECTRE</em></b>
+              <span class="wc-ammo">30 ROUNDS · 5.56 NATO</span>
+              <div class="wc-stats">
+                <div><small>DAMAGE</small><i><em style="width: 78%"></em></i></div>
+                <div><small>RATE</small><i><em style="width: 68%"></em></i></div>
+                <div><small>CONTROL</small><i><em style="width: 82%"></em></i></div>
+              </div>
+              <span class="wc-pick">EQUIPPED</span>
+            </button>
+            <button class="weapon-card" data-weapon="smg" type="button">
+              <span class="wc-class">SUBMACHINE GUN</span>
+              <b class="wc-name">RAPTOR <em>9</em></b>
+              <span class="wc-ammo">40 ROUNDS · 9×19 MM</span>
+              <div class="wc-stats">
+                <div><small>DAMAGE</small><i><em style="width: 54%"></em></i></div>
+                <div><small>RATE</small><i><em style="width: 92%"></em></i></div>
+                <div><small>CONTROL</small><i><em style="width: 66%"></em></i></div>
+              </div>
+              <span class="wc-pick">EQUIPPED</span>
+            </button>
+          </div>
+          <div class="armory-foot">
+            <span>PRIMARY APPLIES TO YOUR NEXT DEPLOYMENT</span>
+            <button id="armoryDeploy" class="play-btn compact" type="button">
+              <span class="play-arrow"></span>
+              <span class="play-copy"><b>DEPLOY</b><small>ENTER MATCH</small></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================ HUD ============================ -->
+      <section id="hud" class="hidden">
+        <div id="damageFlash" class="damage-flash"></div>
+        <div id="radialDamage" class="radial-damage"></div>
+
+        <div class="hud-brand">
+          <span class="brand-glyph small"><i></i></span>
+          <div><b>CALL OF <em>SOLDIERS</em></b><span>TACTICAL OPERATIONS</span></div>
+        </div>
+
+        <div class="match-panel">
+          <div class="match-mode-row"><span class="objective-dot"></span><b>TEAM DEATHMATCH</b><span>CROSSFIRE</span></div>
+          <div class="score-row">
+            <div class="team-score allied"><small>COALITION</small><b id="friendlyScore">0</b></div>
+            <div class="match-clock"><b id="matchTimer">05:00</b><span id="scoreLimit">FIRST TO 50</span></div>
+            <div class="team-score hostile"><small>LEGION</small><b id="enemyScore">0</b></div>
+          </div>
+          <div class="compass-strip"><div id="compassTape"></div><span class="compass-needle"></span></div>
+        </div>
+
+        <div class="radar-cluster">
+          <div class="radar-shell">
+            <div class="radar-top"><span>UAV</span><b id="radarGrid">GRID 09</b><i class="live-dot"></i></div>
+            <canvas id="radar" width="220" height="220"></canvas>
+            <div class="radar-ring"></div>
+            <div class="radar-sweep"></div>
+            <div class="radar-corners"><i></i><i></i><i></i><i></i></div>
+          </div>
+          <div class="killfeed" id="killfeed"></div>
+        </div>
+
+        <div id="crosshair" class="crosshair">
+          <i class="ch top"></i><i class="ch bottom"></i><i class="ch left"></i><i class="ch right"></i><span class="ch-dot"></span>
+        </div>
+        <div id="hitmarker" class="hitmarker"><i></i><i></i><i></i><i></i></div>
+        <div id="damageNumbers" class="damage-numbers"></div>
+        <div id="hitDirection" class="hit-direction"></div>
+
+        <div class="streak-panel">
+          <button id="uavBtn" class="streak-card locked" aria-label="UAV">
+            <span class="streak-icon uav-icon">⌁</span>
+            <span class="streak-copy"><b>UAV</b><small id="uavCount">3 KILLS</small></span>
+            <span class="streak-fill"></span>
+          </button>
+          <button id="airBtn" class="streak-card locked" aria-label="AIRSTRIKE">
+            <span class="streak-icon air-icon">✦</span>
+            <span class="streak-copy"><b>AIRSTRIKE</b><small id="airCount">6 KILLS</small></span>
+            <span class="streak-fill"></span>
+          </button>
+        </div>
+
+        <div class="health-panel">
+          <div class="health-head"><span>OPERATOR</span><b>HAVOC</b><em id="healthNum">100</em></div>
+          <div class="health-track"><i id="healthFill"></i><span class="health-seg s1"></span><span class="health-seg s2"></span></div>
+          <div class="health-sub"><span><i class="shield"></i> ARMOR <b>25</b></span><span id="stanceLabel">STANDING</span></div>
+        </div>
+
+        <div class="weapon-panel">
+          <div class="weapon-title"><small>PRIMARY</small><b id="weaponName">M4A1 SPECTRE</b></div>
+          <div class="ammo-line"><b id="ammoNow">30</b><span>/</span><em id="ammoReserve">120</em></div>
+          <div class="ammo-pips" id="ammoPips"></div>
+          <div class="weapon-type"><span id="fireMode">FULL AUTO</span><i></i><span>5.56 NATO</span></div>
+        </div>
+
+        <div class="attachments">
+          <span class="attachment"><i>◇</i> RED DOT</span>
+          <span class="attachment"><i>≡</i> GRIP</span>
+          <span class="attachment"><i>▷</i> SUPPRESSOR</span>
+        </div>
+
+        <!-- Touch & click controls -->
+        <div id="joystick" class="joystick">
+          <div class="stick-ring"><i class="stick-tick t1"></i><i class="stick-tick t2"></i><i class="stick-tick t3"></i><i class="stick-tick t4"></i></div>
+          <div id="stickKnob" class="stick-knob"><span></span></div>
+          <div class="stick-label">MOVE</div>
+        </div>
+
+        <div class="action-cluster">
+          <button id="adsBtn" class="action-btn ads" aria-label="Aim down sights"><span class="icon-ads"></span><small>AIM</small></button>
+          <button id="reloadBtn" class="action-btn reload" aria-label="Reload"><span class="icon-reload"></span><small>RELOAD</small></button>
+          <button id="jumpBtn" class="action-btn jump" aria-label="Jump"><span class="icon-jump"></span><small>JUMP</small></button>
+          <button id="crouchBtn" class="action-btn crouch" aria-label="Crouch"><span class="icon-crouch"></span><small>CROUCH</small></button>
+          <button id="grenadeBtn" class="action-btn grenade" aria-label="Grenade"><span class="icon-grenade"></span><small>FRAG</small><em id="grenadeCount">2</em></button>
+          <button id="fireBtn" class="fire-btn" aria-label="Fire"><span class="fire-ring"></span><span class="fire-icon"></span></button>
+        </div>
+
+        <div class="weapon-switch">
+          <button id="swapBtn" aria-label="Switch weapon"><span>SWAP</span><b id="swapName">RAPTOR 9</b></button>
+        </div>
+
+        <button id="pauseBtn" class="pause-btn" aria-label="Pause"><i></i><i></i></button>
+        <div id="reloadPrompt" class="reload-prompt">RELOAD <span>[R]</span></div>
+        <div id="streakToast" class="streak-toast"></div>
+        <div id="announce" class="announce"></div>
+        <div class="controls-hint">WASD <b>MOVE</b> · LMB <b>FIRE</b> · RMB <b>AIM</b> · R <b>RELOAD</b> · Q <b>SWAP</b> · G <b>FRAG</b> · ESC <b>PAUSE</b></div>
+      </section>
+
+      <div id="scopeOverlay" class="scope-overlay hidden"><div class="scope-glass"><i></i><i></i><i></i><i></i><span></span></div></div>
+
+      <!-- ============================ PAUSE ============================ -->
+      <section id="pause" class="modal hidden">
+        <div class="modal-card pause-card">
+          <span class="kicker">TACTICAL PAUSE</span>
+          <h2>MISSION<br /><b>PAUSED</b></h2>
+          <div class="pause-stats">
+            <div><small>ELIMINATIONS</small><b id="pauseKills">0</b></div>
+            <div><small>ACCURACY</small><b id="pauseAccuracy">0%</b></div>
+            <div><small>SCORE</small><b id="pauseScore">0</b></div>
+          </div>
+          <button id="resumeBtn" class="play-btn compact" aria-label="RESUME"><span class="play-arrow"></span><span class="play-copy"><b>RESUME</b><small>RETURN TO MATCH</small></span></button>
+          <button id="quitBtn" class="text-btn" type="button">LEAVE MATCH</button>
+        </div>
+      </section>
+
+      <!-- ============================ END SCREEN ============================ -->
+      <section id="endScreen" class="modal hidden">
+        <div class="modal-card end-card">
+          <div id="endKicker" class="end-kicker">MATCH COMPLETE</div>
+          <h2 id="endTitle">VICTORY</h2>
+          <div class="end-score"><span class="allied">COALITION <b id="endFriendly">0</b></span><i>—</i><span class="hostile"><b id="endEnemy">0</b> LEGION</span></div>
+          <div class="end-stats">
+            <div><small>KILLS</small><b id="endKills">0</b></div>
+            <div><small>DEATHS</small><b id="endDeaths">0</b></div>
+            <div><small>K/D</small><b id="endKD">0.0</b></div>
+            <div><small>SCORE</small><b id="endScore">0</b></div>
+          </div>
+          <div class="xp-line"><span>BATTLE PASS XP</span><b id="endXP">+ 1,250</b><i><em></em></i></div>
+          <button id="againBtn" class="play-btn compact" aria-label="PLAY AGAIN"><span class="play-arrow"></span><span class="play-copy"><b>PLAY AGAIN</b><small>REDEPLOY</small></span></button>
+          <button id="menuBtn" class="text-btn" type="button">BACK TO LOBBY</button>
+        </div>
+      </section>
+
+      <div id="respawn" class="respawn hidden">
+        <span>OPERATOR DOWN</span>
+        <h3>REDEPLOYING IN <b id="respawnTime">3</b></h3>
+        <p>STAY SHARP, SOLDIER.</p>
+      </div>
+
+      <div id="boot" class="boot">
+        <div class="boot-mark"><i></i></div>
+        <div class="boot-word">CALL OF <b>SOLDIERS</b></div>
+        <div class="boot-bar"><i></i></div>
+        <span>INITIALIZING COMBAT SYSTEM</span>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
