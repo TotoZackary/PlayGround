@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#061c27" />
+  <title>Tidebreaker — Lagoon Grand Prix</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2212%22 fill=%22%2304151d%22/%3E%3Cpath d=%22M8 42c8-10 16-10 24 0s16 10 24 0M8 30c8-10 16-10 24 0s16 10 24 0%22 fill=%22none%22 stroke=%22%236ff3e4%22 stroke-width=%225%22/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="app">
+    <canvas id="game" aria-label="Tidebreaker 3D speedboat racing game"></canvas>
+    <div class="vignette"></div>
+    <div class="sun-flare"></div>
+
+    <!-- ============ RACE HUD ============ -->
+    <div id="hud" class="hidden">
+      <div class="hud-top">
+        <div class="glass panel-position">
+          <div class="pos-main"><span id="pos-num">1</span><span id="pos-suffix" class="pos-suffix">st</span></div>
+          <div class="pos-meta">
+            <span class="eyebrow">POSITION</span>
+            <span id="pos-of">OF 4</span>
+          </div>
+        </div>
+
+        <div class="glass panel-timer">
+          <div class="lap-row"><span class="eyebrow">LAP</span><span id="lap-num">1</span><span class="dim">/ 3</span></div>
+          <div id="lap-time" class="time-main">00:00.00</div>
+          <div class="time-row"><span>TOTAL</span><span id="total-time">00:00.00</span><span class="dot"></span><span>BEST</span><span id="best-time">--:--.--</span></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="glass panel-map">
+            <span class="eyebrow map-label">COURSE</span>
+            <canvas id="minimap" width="340" height="340"></canvas>
+            <button id="mute-btn" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/><path class="wave" d="M18 6a9 9 0 0 1 0 12"/></svg>
+            </button>
+          </div>
+          <div class="glass panel-speed">
+            <div class="speed-num"><span id="speed-val">0</span><span class="unit">KM/H</span></div>
+            <div class="nitro-head"><span class="eyebrow">NITRO</span><span id="nitro-pct">100%</span></div>
+            <div class="nitro-track"><div id="nitro-fill" class="nitro-fill"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="race-msg" class="race-msg"></div>
+      <div id="offcourse" class="offcourse">RETURN TO COURSE</div>
+
+      <!-- touch driving controls -->
+      <div id="controls-left" class="controls controls-left">
+        <button class="touch-btn steer-btn" id="btn-left" type="button" aria-label="Steer left">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="touch-btn steer-btn" id="btn-right" type="button" aria-label="Steer right">
+          <svg viewBox="0 0 24 24" width="30" height="30"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+
+      <div id="controls-right" class="controls controls-right">
+        <div class="right-stack">
+          <button class="touch-btn sub-btn" id="btn-brake" type="button" aria-label="Brake and reverse">
+            <svg viewBox="0 0 24 24" width="25" height="25"><path d="M12 4v16M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>BRAKE</span>
+          </button>
+          <button class="touch-btn nitro-btn" id="btn-nitro" type="button" aria-label="Nitro boost">
+            <span class="nitro-bolt">⚡</span>
+            <span>NITRO</span>
+            <span class="nitro-dial"><i id="nitro-ring"></i></span>
+          </button>
+        </div>
+        <button class="touch-btn throttle-btn" id="btn-throttle" type="button" aria-label="Throttle">
+          <svg viewBox="0 0 24 24" width="34" height="34"><path d="M12 20V4M5 11l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>THROTTLE</span>
+        </button>
+      </div>
+
+      <div class="hint-bar">
+        <span><b>W / ↑</b> throttle</span><span><b>A D / ← →</b> steer</span><span><b>SHIFT</b> nitro</span><span><b>SPACE</b> brake</span>
+      </div>
+    </div>
+
+    <!-- ============ COUNTDOWN ============ -->
+    <div id="countdown" class="countdown hidden">
+      <div class="countdown-ring"></div>
+      <div id="countdown-text" class="countdown-text">3</div>
+      <div class="countdown-sub">LAGOON GRAND PRIX</div>
+    </div>
+
+    <!-- ============ INTRO ============ -->
+    <div id="intro" class="overlay">
+      <div class="intro-glow"></div>
+      <div class="intro-content">
+        <div class="brand-lockup">
+          <div class="brand-kicker"><span></span>LAGOON GRAND PRIX<span></span></div>
+          <h1 class="logo">TIDE<span>BREAKER</span></h1>
+          <div class="logo-rule"></div>
+          <p class="tagline">Three laps. Four boats. One wake worth following.</p>
+        </div>
+
+        <div class="race-specs">
+          <div class="spec"><b>3</b><span>LAPS</span></div>
+          <div class="spec-line"></div>
+          <div class="spec"><b>4</b><span>BOATS</span></div>
+          <div class="spec-line"></div>
+          <div class="spec"><b>∞</b><span>SPRAY</span></div>
+        </div>
+
+        <button id="start-btn" class="start-btn" type="button">
+          <span class="start-label">Start</span>
+          <span class="start-arrow">›</span>
+        </button>
+
+        <div class="intro-foot">
+          <div class="control-note">
+            <span class="note-icon">◉</span>
+            <span>TOUCH CONTROLS ON MOBILE</span>
+            <span class="note-sep"></span>
+            <span>KEYBOARD ON DESKTOP</span>
+          </div>
+          <div class="load-note" id="load-note">BUILDING THE LAGOON…</div>
+        </div>
+      </div>
+      <div class="corner corner-tl"></div>
+      <div class="corner corner-br"></div>
+    </div>
+
+    <!-- ============ FINISH ============ -->
+    <div id="finish" class="overlay hidden">
+      <div class="intro-glow finish-glow"></div>
+      <div class="result-card glass">
+        <div class="result-kicker">RACE COMPLETE</div>
+        <h2 id="finish-title" class="result-title">1ST PLACE</h2>
+        <div id="finish-sub" class="result-sub">You own this lagoon.</div>
+
+        <div class="result-stats">
+          <div><span>TOTAL TIME</span><b id="finish-total">00:00.00</b></div>
+          <div><span>BEST LAP</span><b id="finish-best">00:00.00</b></div>
+          <div><span>TOP SPEED</span><b id="finish-top">0 KM/H</b></div>
+        </div>
+
+        <div id="standings" class="standings"></div>
+
+        <button id="restart-btn" class="start-btn restart" type="button">
+          <span class="start-label">Restart</span>
+          <span class="start-arrow">↻</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="loading" class="loading">
+      <div class="loading-mark">TB</div>
+      <div class="loading-bar"><i></i></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
